@@ -93,9 +93,44 @@ body {
 }
 
 .titulo-mundo {
+    /* título do mundo em destaque (faixa com borda, como o "MAPA DO PROGRAMADOR" do mapa) */
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 16px 6px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(31, 78, 121, 0.92) 0%, rgba(11, 18, 26, 0.9) 100%);
+    border: 2px solid #7df9ff;
+    box-shadow: 0 0 12px rgba(125, 249, 255, 0.45), 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.titulo-nome {
     font-weight: 900;
-    font-size: clamp(0.9rem, 2.2vw, 1.4rem);
-    letter-spacing: 1px;
+    font-size: clamp(1rem, 2.6vw, 1.7rem);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    line-height: 1.1;
+}
+
+.titulo-conteudo {
+    font-weight: 700;
+    font-size: clamp(0.65rem, 1.3vw, 0.9rem);
+    color: #7df9ff;
+    letter-spacing: 0.3px;
+}
+
+.contador-bugs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: clamp(0.9rem, 2vw, 1.3rem);
+    background: rgba(11, 18, 26, 0.6);
+    border: 2px solid var(--ardosia-clara);
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
@@ -146,15 +181,38 @@ body {
     transform: scaleX(var(--dir, 1));
 }
 
-.robo-corpo img {
-    display: block;
+.robo-sprite {
+    position: relative;
     height: 100%;
-    width: auto;
+    aspect-ratio: 440 / 485;
     transform-origin: 50% 100%;
 }
 
-.robo.andando .robo-corpo img {
+/* tronco e pernas são imagens do mesmo tamanho, sobrepostas */
+.robo-sprite img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
+.robo-tronco { z-index: 2; }
+.robo-perna { z-index: 1; }
+.perna-esq { transform-origin: 37.5% 71%; }
+.perna-dir { transform-origin: 56.8% 71%; }
+
+.robo.andando .robo-sprite {
     animation: caminhar 0.4s ease-in-out infinite;
+}
+
+/* passos: as pernas balançam em sentidos opostos */
+.robo.andando .perna-esq { animation: passo 0.4s ease-in-out infinite; }
+.robo.andando .perna-dir { animation: passo 0.4s ease-in-out infinite reverse; }
+
+@keyframes passo {
+    0%, 100% { transform: rotate(10deg); }
+    50% { transform: rotate(-10deg); }
 }
 
 @keyframes caminhar {
@@ -195,7 +253,14 @@ body {
     height: 100%;
     width: auto;
     filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.35));
-    animation: flutuar 1.6s ease-in-out infinite;
+    transform-origin: 50% 60%;
+    animation: flutuar 1.6s ease-in-out infinite, zumbir 0.18s linear infinite;
+}
+
+/* o inseto vibra as asas (zumbido) e de vez em quando dá uma "olhada" */
+@keyframes zumbir {
+    0%, 100% { rotate: -2deg; scale: 1 1; }
+    50% { rotate: 2deg; scale: 1.02 0.98; }
 }
 
 @keyframes flutuar {
@@ -594,6 +659,16 @@ body {
     border: 2px solid var(--erro);
 }
 
+/* mensagem em partes: explicação, pista / exemplo do dia a dia, bônus */
+.feedback.detalhado { padding: 8px 12px; }
+.fb-parte { margin: 0; }
+.fb-parte + .fb-parte { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.25); }
+.fb-parte strong { color: #ffffff; }
+.feedback.erro .fb-parte strong { color: #ff8a7a; }
+.fb-parte.pista strong { color: #ffd84d; }
+.fb-parte.cotidiano strong { color: #7df9ff; }
+.fb-parte.bonus strong { color: #ffd84d; }
+
 .acoes {
     display: flex;
     flex-wrap: wrap;
@@ -650,8 +725,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .monitor, .tela { animation: none; }
-    .robo.andando .robo-corpo img,
+    .robo.andando .robo-sprite,
+    .robo.andando .robo-perna,
     .bug-corpo img,
+    .bug-corpo,
     .lacuna.erro {
         animation: none;
     }
@@ -898,12 +975,12 @@ body {
 
 
 /* ---------- Pulo ---------- */
-.robo.pulando .robo-corpo img {
+.robo.pulando .robo-sprite {
     animation: none;
     transform: rotate(-5deg) scale(0.97, 1.05);
 }
 
-.robo.pouso .robo-corpo img {
+.robo.pouso .robo-sprite {
     animation: amassar 0.16s ease-out;
 }
 
@@ -958,7 +1035,7 @@ body {
 .bloco.vermelho { background: linear-gradient(180deg, #ec7063 0%, #c0392b 100%); }
 
 @media (prefers-reduced-motion: reduce) {
-    .robo.pouso .robo-corpo img {
+    .robo.pouso .robo-sprite {
         animation: none;
     }
 }

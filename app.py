@@ -59,7 +59,8 @@ def mundo(mundo_id):
         for desafio_id, d in do_mundo
     ]
     return render_template(
-        'mundo.html', mundo_id=mundo_id, nome=info['nome'], desafios=publico
+        'mundo.html', mundo_id=mundo_id, nome=info['nome'],
+        conteudo=info.get('conteudo', ''), total=len(publico), desafios=publico
     )
 
 
@@ -74,14 +75,20 @@ def validar_desafio():
     if dados is None:
         return jsonify({'sucesso': False, 'mensagem': 'Desafio não encontrado.'}), 404
 
+    # Acerto: explicação do conceito + exemplo do dia a dia
     if resposta == dados['resposta']:
-        return jsonify({'sucesso': True, 'mensagem': dados['acerto']})
+        return jsonify({
+            'sucesso': True,
+            'mensagem': dados['acerto'],
+            'cotidiano': dados.get('cotidiano', ''),
+        })
 
+    # Erro: por que a peça escolhida não serve + pista de onde olhar (sem entregar a resposta)
     dica = dados['dicas'].get(
         resposta,
-        'Essa peça não resolve o bug. Releia o código e tente outra.'
+        'Essa peça não resolve o bug. Releia o enunciado e veja o que o código deveria fazer.'
     )
-    return jsonify({'sucesso': False, 'mensagem': dica})
+    return jsonify({'sucesso': False, 'mensagem': dica, 'pista': dados.get('pista', '')})
 
 
 if __name__ == '__main__':

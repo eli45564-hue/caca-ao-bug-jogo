@@ -29,7 +29,12 @@
             <!-- Robô -->
             <div class="robo" id="robo">
                 <div class="robo-corpo">
-                    <img src="{{ url_for('static', filename='robo.png') }}" alt="Robô">
+                    <!-- O robô é montado em três partes para as pernas se mexerem ao andar -->
+                    <div class="robo-sprite">
+                        <img class="robo-perna perna-esq" src="{{ url_for('static', filename='robo_perna_esq.png') }}" alt="" aria-hidden="true">
+                        <img class="robo-perna perna-dir" src="{{ url_for('static', filename='robo_perna_dir.png') }}" alt="" aria-hidden="true">
+                        <img class="robo-tronco" src="{{ url_for('static', filename='robo_corpo.png') }}" alt="Robô">
+                    </div>
                 </div>
                 <div class="sombra"></div>
             </div>
@@ -37,7 +42,15 @@
 
         <div class="topo">
             <div class="topo-esq">
-                <div class="titulo-mundo" id="titulo-mundo">{{ nome }}</div>
+                <!-- Título do mundo em destaque, com o conteúdo de Python trabalhado nele -->
+                <div class="titulo-mundo" id="titulo-mundo">
+                    <span class="titulo-nome">{{ nome }}</span>
+                    {% if conteudo %}<span class="titulo-conteudo">Conteúdo: {{ conteudo }}</span>{% endif %}
+                </div>
+                <div class="contador-bugs" id="contador-bugs" title="Bugs derrotados neste mundo">
+                    <span class="bug-icone" aria-hidden="true">🐞</span>
+                    <span id="bugs-num">0/{{ total }}</span>
+                </div>
                 <div class="contador-chips" id="contador-chips" title="Chips (meta para passar de mundo)">
                     <span class="chip-icone">1</span>
                     <span id="chips-num">0/0</span>
@@ -128,6 +141,7 @@
             data-url-validar="{{ url_for('validar_desafio') }}"
             data-url-mapa="{{ url_for('minimundos') }}">{{ desafios|tojson }}</script>
 
+    <script src="{{ estatico('tela-cheia.js') }}"></script>
     <script src="{{ estatico('desafio.js') }}"></script>
 </body>
 </html>
