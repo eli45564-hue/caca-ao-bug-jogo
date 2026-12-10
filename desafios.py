@@ -7,6 +7,8 @@
 # "pecas":    opções que o aluno pode arrastar.
 # "resposta": a peça certa.
 # "dicas":    o que mostrar para cada peça errada (ensina o porquê do erro).
+# PISTA:      orientação geral do desafio, mostrada junto com a dica de erro (sem entregar a resposta).
+# COTIDIANO:  exemplo do dia a dia, mostrado junto com a explicação do acerto.
 # Os desafios de um mundo aparecem em sequência no mesmo cenário, na ordem de "fase".
 
 MUNDO_1 = 'Floresta dos Loops'
@@ -511,9 +513,59 @@ DESAFIOS = {
 }
 
 
+
+# Pista exibida junto com a dica de erro (o porquê do erro + para onde olhar)
+PISTA = {
+    1: 'Na primeira volta, contador vale 0. Escolha o operador que deixa "0 ___ 3" verdadeiro e "3 ___ 3" falso.',
+    2: 'O número dentro do range() é a quantidade de repetições. Conte quantas vezes o "Olá!" precisa aparecer.',
+    3: 'Para o laço terminar, o contador precisa crescer a cada volta até chegar a 3. Qual operação soma 1 ao valor que ele já tem?',
+    4: 'No range(início, fim), o fim nunca entra na contagem. Para o 5 aparecer, o fim precisa ser um número depois dele.',
+    5: 'Procure o comando que sai do laço na hora, mesmo que o range ainda tenha números para percorrer.',
+    6: 'Teste com idade = 18: a condição precisa dar verdadeiro, mas quem tem 17 anos não pode entrar.',
+    7: 'O if cuida do "se". Qual palavra cuida do "senão", isto é, de todos os outros casos?',
+    8: 'Depois do primeiro if, a segunda condição só deve ser testada se a primeira for falsa. Qual palavra junta "senão" com "se"?',
+    9: 'A Prata começa no menor valor da sua faixa. Releia o enunciado: a faixa da Prata vai de quanto a quanto?',
+    10: 'Teste primeiro a faixa mais exigente. "Muito calor" é acima de qual temperatura, segundo o enunciado?',
+    11: 'Toda função começa com a mesma palavra reservada do Python, escrita antes do nome da função.',
+    12: 'Em Python, linhas que abrem um bloco (if, for, while, def) terminam com o mesmo símbolo.',
+    13: 'print só mostra na tela. Para a função entregar o valor a quem a chamou, use a palavra que significa "devolver".',
+    14: 'Para executar uma função, escreva o nome dela seguido de parênteses com o valor que ela deve receber.',
+    15: 'O parâmetro deve ter o mesmo nome usado dentro da função. Veja qual variável aparece na linha do print.',
+}
+
+# Exemplo do dia a dia exibido junto com a explicação do acerto
+COTIDIANO = {
+    1: 'é como um alarme que toca "enquanto" faltar tempo, e para quando o tempo chega ao limite.',
+    2: 'é como fazer 3 séries de um exercício. Você sabe antes quantas vezes vai repetir.',
+    3: 'é como subir uma escada contando os degraus. Se você não avança um degrau por vez, nunca chega ao topo.',
+    4: 'é como numerar as 5 questões de uma prova, da 1 até a 5, sem esquecer a última.',
+    5: 'é como procurar sua chave nas gavetas. Quando você a encontra, para de procurar nas que faltam.',
+    6: 'é a regra de um site que só aceita cadastro de quem tem 18 anos ou mais, inclusive quem fez 18 hoje.',
+    7: 'é como o aviso de bateria fraca do celular: se tem carga suficiente, você continua; senão, precisa carregar.',
+    8: 'é o sistema de notas da faculdade, que mostra só uma situação para cada aluno: aprovado, recuperação ou reprovado.',
+    9: 'é como faixas de desconto numa loja. Cada valor de compra cai em uma única faixa.',
+    10: 'é como um aplicativo de previsão do tempo, que testa da faixa mais quente para a mais fria.',
+    11: 'é como salvar uma receita de bolo. Você escreve uma vez e usa sempre que quiser fazer o bolo.',
+    12: 'é como os dois-pontos antes de uma lista de compras: avisam que o que vem a seguir faz parte daquilo.',
+    13: 'é como uma calculadora, que devolve o resultado da conta para você usar em outra conta.',
+    14: 'ter a receita não faz o bolo. É preciso "chamar" a receita, informando os ingredientes.',
+    15: 'é como um modelo de mensagem de aniversário com um espaço para o nome, que serve para qualquer amigo.',
+}
+
+# Conteúdo de Python trabalhado em cada mundo (aparece no título do mundo)
+CONTEUDO = {
+    1: 'while, for, range e break',
+    2: 'if, elif, else e operadores de comparação',
+    3: 'def, return e parâmetros',
+}
+
+for _id, _desafio in DESAFIOS.items():
+    _desafio['pista'] = PISTA[_id]
+    _desafio['cotidiano'] = COTIDIANO[_id]
+
 # Mundos do mapa. O número é o mesmo usado na rota /mundo/<número>.
 MUNDOS = {
-    1: {'nome': MUNDO_1},
-    2: {'nome': MUNDO_2},
-    3: {'nome': MUNDO_3},
+    1: {'nome': MUNDO_1, 'conteudo': CONTEUDO[1]},
+    2: {'nome': MUNDO_2, 'conteudo': CONTEUDO[2]},
+    3: {'nome': MUNDO_3, 'conteudo': CONTEUDO[3]},
 }

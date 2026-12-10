@@ -341,6 +341,18 @@ function apagarProgressoDoMundo() {
 })();
 
 const idsValidos = DESAFIOS.map(function (d) { return d.id; });
+
+// Reentrar em um mundo já concluído começa uma nova partida, em vez de mostrar de novo a tela de conclusão.
+// O próximo mundo continua liberado (apagarProgressoDoMundo mantém o "completo").
+let jogandoDeNovo = false;
+(function recomecarMundoConcluido() {
+    const m = (lerProgresso().mundos || {})[MUNDO_ID];
+    if (m && m.completo && Array.isArray(m.concluidos) &&
+        idsValidos.every(function (id) { return m.concluidos.includes(id); })) {
+        apagarProgressoDoMundo();
+        jogandoDeNovo = true;
+    }
+})();
 const salvo = ((lerProgresso().mundos || {})[MUNDO_ID] || {}).concluidos;
 const concluidos = Array.isArray(salvo)
     ? salvo.filter(function (id) { return idsValidos.includes(id); })
@@ -876,7 +888,9 @@ function proximoIndice() {
 }
 
 function atualizarTopo() {
-    tituloMundo.textContent = NOME_MUNDO + ' · Bugs derrotados: ' + concluidos.length + '/' + N;
+    // o nome do mundo fica fixo e em destaque; o contador de bugs fica ao lado
+    const bugsNum = document.getElementById('bugs-num');
+    if (bugsNum) bugsNum.textContent = concluidos.length + '/' + N;
     atualizarChips();
 }
 
@@ -1288,6 +1302,8 @@ atualizarTopo();
 if (indiceInicial === -1) {
     estado = 'fim';
     mostrarFimDoMundo();
+} else if (jogandoDeNovo) {
+    mostrarDica('Você já concluiu este mundo! Nova partida: o próximo mundo continua liberado.', 6000);
 } else if (concluidos.length > 0) {
     mostrarDica('Seu progresso foi carregado. Siga em frente →', 3500);
 } else {
@@ -1435,7 +1451,7 @@ function precarregar(urls) {
         const u = URL_ESTATICOS + t.arquivo;
         if (urls.indexOf(u) === -1) urls.push(u);
     });
-    BUG_IMAGENS.concat(['robo.png']).forEach(function (n) { urls.push(URL_ESTATICOS + n); });
+    BUG_IMAGENS.concat(['robo_corpo.png', 'robo_perna_esq.png', 'robo_perna_dir.png']).forEach(function (n) { urls.push(URL_ESTATICOS + n); });
     let comecou = false;
     function comecar() {
         if (comecou) return;
@@ -1695,6 +1711,24 @@ function mostrarFeedback(texto, tipo) {
     feedback.className = 'feedback visivel ' + tipo;
 }
 
+// Mensagem em partes: cada parte tem um rótulo em negrito (ex.: "Pista:") e um texto
+function mostrarFeedbackDetalhado(tipo, partes) {
+    feedback.textContent = '';
+    partes.forEach(function (parte) {
+        if (!parte.texto) return;
+        const p = document.createElement('p');
+        p.className = 'fb-parte' + (parte.classe ? ' ' + parte.classe : '');
+        if (parte.rotulo) {
+            const r = document.createElement('strong');
+            r.textContent = parte.rotulo + ' ';
+            p.appendChild(r);
+        }
+        p.appendChild(document.createTextNode(parte.texto));
+        feedback.appendChild(p);
+    });
+    feedback.className = 'feedback visivel detalhado ' + tipo;
+}
+
 function esconderFeedback() {
     feedback.textContent = '';
     feedback.className = 'feedback';
@@ -1826,25 +1860,30 @@ btnVerificar.addEventListener('click', async function () {
             lacuna.className = 'lacuna preenchida acerto';
             pararCronometro();
             bonusPendente = bonusPorTempo(segundosDesafio());
-            mostrarFeedback(dados.mensagem + '  ⚡ +' + bonusPendente + (bonusPendente === 1 ? ' chip' : ' chips') + ' de bônus!', 'ok');
+            // explicação do conceito + exemplo do dia a dia + bônus
+            mostrarFeedbackDetalhado('ok', [
+                { texto: dados.mensagem },
+                { rotulo: 'No dia a dia:', texto: dados.cotidiano, classe: 'cotidiano' },
+                { rotulo: '⚡ Bônus:', texto: '+' + bonusPendente + (bonusPendente === 1 ? ' chip' : ' chips') + ' por responder rápido!', classe: 'bonus' }
+            ]);
             Som.acerto();
             travarDesafio();
             btnVerificar.hidden = true;
             btnLimpar.hidden = true;
             btnContinuar.hidden = false;
-            // a janela fecha sozinha depois de dar tempo de ler a explicação (o botão adianta)
-            const espera = Math.min(7000, Math.max(3500, 2500 + dados.mensagem.length * 35));
-            btnContinuar.style.setProperty('--auto', espera + 'ms');
+            // a janela só fecha quando o jogador clicar em CONTINUAR: dá para ler a explicação com calma
+            // (o cronômetro já parou, então ler não custa chips)
             btnContinuar.classList.remove('auto');
-            void btnContinuar.offsetWidth;
-            btnContinuar.classList.add('auto');
             btnContinuar.focus();
             clearTimeout(timerContinuar);
-            timerContinuar = setTimeout(function () { btnContinuar.click(); }, espera);
         } else {
             lacuna.className = 'lacuna preenchida erro';
             marcarPecaEscolhida(pecaEncaixada, true);
-            mostrarFeedback(dados.mensagem, 'erro');
+            // por que a peça escolhida não serve + pista de onde olhar (sem entregar a resposta)
+            mostrarFeedbackDetalhado('erro', [
+                { rotulo: '✗ Por que não funciona:', texto: dados.mensagem },
+                { rotulo: '💡 Pista:', texto: dados.pista, classe: 'pista' }
+            ]);
             Som.erro();
             // errar custa chips (nunca deixa o total abaixo de zero)
             const perda = Math.min(PENALIDADE_ERRO, pontosChips());
